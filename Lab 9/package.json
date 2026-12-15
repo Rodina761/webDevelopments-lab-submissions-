@@ -1,0 +1,17 @@
+{
+  "name": "lab-9-courses",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "start": "node server.js",
+    "demo": "node demo.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "mongoose": "^8.24.14"
+  },
+  "devDependencies": {
+    "mongodb-memory-server-core": "^10.4.3"
+  }
+}
