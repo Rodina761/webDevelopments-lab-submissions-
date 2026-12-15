@@ -1,0 +1,28 @@
+name: lab10
+services:
+  api:
+    build: .
+    ports:
+      - "5000:5000"
+    environment:
+      PORT: 5000
+      MONGO_URI: mongodb://mongo:27017/lab10
+    depends_on:
+      mongo:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:5000/api/health').then(r => process.exit(r.ok ? 0 : 1))"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+  mongo:
+    image: mongo:7
+    volumes:
+      - courses:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+volumes:
+  courses:

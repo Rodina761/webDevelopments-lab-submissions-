@@ -1,0 +1,37 @@
+name: Lab 10 CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: 'Lab 10'
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: 'Lab 10/package-lock.json'
+      - run: npm ci
+      - run: npm test
+      - name: Build and run the API with MongoDB
+        run: |
+          docker build -t lab10-api .
+          docker compose up --build -d --wait
+          curl -fsS --retry 10 --retry-connrefused http://localhost:5000/api/health
+          curl -fsS http://localhost:5000/courses
+      - name: Run the standalone image
+        run: |
+          docker compose stop api
+          docker run -d --name courses --network lab10_default -e MONGO_URI=mongodb://mongo:27017/lab10 -p 5000:5000 lab10-api
+          curl -fsS --retry 10 --retry-connrefused http://localhost:5000/api/health
